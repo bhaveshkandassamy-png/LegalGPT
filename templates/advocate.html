@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalGPT — Find Advocates</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2a;--gold:#c9a84c;--cream:#f5f0e8;--white:#fff;--sidebar-w:240px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:#f0ede8;display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);background:var(--navy);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:100;}
+.sidebar-logo{padding:28px 24px;border-bottom:1px solid rgba(201,168,76,0.2);font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--white);}
+.sidebar-logo span{color:var(--gold);}
+.sidebar-nav{flex:1;padding:20px 0;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:14px 24px;color:rgba(255,255,255,0.6);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;}
+.nav-item:hover,.nav-item.active{color:var(--white);background:rgba(201,168,76,0.1);border-left-color:var(--gold);}
+.sidebar-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+.logout-btn{display:block;text-align:center;background:rgba(231,76,60,0.15);color:#e74c3c;border:1px solid rgba(231,76,60,0.3);padding:8px;border-radius:4px;text-decoration:none;font-size:12px;margin-top:10px;}
+
+.main{margin-left:var(--sidebar-w);flex:1;padding:36px;}
+.page-header{margin-bottom:32px;}
+.page-header h1{font-family:'Playfair Display',serif;font-size:2rem;color:var(--navy);margin-bottom:6px;}
+.page-header p{color:#64748b;}
+
+.search-bar{background:var(--white);padding:24px;border-radius:4px;display:grid;grid-template-columns:1fr 1fr auto;gap:16px;margin-bottom:28px;align-items:end;}
+.search-bar label{font-size:12px;font-weight:500;color:var(--navy);display:block;margin-bottom:6px;}
+.search-bar input,.search-bar select{width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:4px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;}
+.search-bar input:focus,.search-bar select:focus{border-color:var(--gold);}
+.search-btn{background:linear-gradient(135deg,var(--navy),#1a2f4a);color:var(--white);border:none;padding:11px 28px;border-radius:4px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+
+.advocates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+.advocate-card{background:var(--white);border-radius:4px;padding:24px;transition:transform 0.2s,box-shadow 0.2s;border-top:3px solid transparent;}
+.advocate-card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(13,27,42,0.1);border-top-color:var(--gold);}
+.adv-header{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.adv-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--navy),#1a2f4a);display:grid;place-items:center;font-size:18px;font-weight:600;color:var(--white);flex-shrink:0;}
+.adv-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--navy);margin-bottom:2px;}
+.adv-specialty{font-size:12px;color:var(--gold);font-weight:500;}
+.adv-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+.adv-tag{background:#f0f4ff;color:#4a5568;font-size:11px;padding:4px 10px;border-radius:12px;}
+.adv-rating{color:var(--gold);font-size:13px;font-weight:600;}
+.adv-contact{display:flex;flex-direction:column;gap:8px;}
+.contact-link{display:flex;align-items:center;gap:8px;color:#64748b;font-size:12px;text-decoration:none;transition:color 0.2s;}
+.contact-link:hover{color:var(--gold);}
+.adv-actions{display:flex;gap:8px;margin-top:16px;}
+.btn-contact{flex:1;padding:9px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);border-radius:4px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.btn-contact:hover{background:var(--navy);color:var(--white);}
+
+.empty-state{text-align:center;padding:60px;color:#94a3b8;grid-column:1/-1;}
+.empty-state .empty-icon{font-size:40px;margin-bottom:12px;}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">Legal<span>GPT</span></div>
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="nav-item">📊 Dashboard</a>
+    <a href="/chat" class="nav-item">💬 AI Chat</a>
+    <a href="/generate" class="nav-item">📑 Generate Docs</a>
+    <a href="/advocates" class="nav-item active">⚖️ Find Advocates</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:13px;color:rgba(255,255,255,0.6)">{{ user_name }}</div>
+    <a href="/logout" class="logout-btn">Sign Out</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h1>Find an Advocate</h1>
+    <p>Search verified lawyers by specialty or location across India.</p>
+  </div>
+
+  <div class="search-bar">
+    <div>
+      <label>Specialty / Practice Area</label>
+      <select id="specialty-filter">
+        <option value="">All Specialties</option>
+        <option>Corporate Law</option>
+        <option>Criminal Law</option>
+        <option>Family Law</option>
+        <option>Property Law</option>
+        <option>Labour Law</option>
+        <option>IP Law</option>
+        <option>Tax Law</option>
+        <option>Constitutional Law</option>
+      </select>
+    </div>
+    <div>
+      <label>Location / City</label>
+      <input type="text" id="location-filter" placeholder="e.g. Chennai, Delhi, Mumbai...">
+    </div>
+    <button class="search-btn" onclick="searchAdvocates()">🔍 Search</button>
+  </div>
+
+  <div class="advocates-grid" id="advocates-grid">
+    <div class="empty-state">
+      <div class="empty-icon">⚖️</div>
+      <p>Click Search to find advocates</p>
+    </div>
+  </div>
+</main>
+
+<script>
+async function searchAdvocates() {
+  const specialty = document.getElementById('specialty-filter').value;
+  const location = document.getElementById('location-filter').value;
+  const grid = document.getElementById('advocates-grid');
+  grid.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><p>Searching...</p></div>';
+  const res = await fetch(`/advocates/search?specialty=${encodeURIComponent(specialty)}&location=${encodeURIComponent(location)}`);
+  const advocates = await res.json();
+  if (!advocates.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>No advocates found. Try different filters.</p></div>';
+    return;
+  }
+  grid.innerHTML = advocates.map(a => `
+    <div class="advocate-card">
+      <div class="adv-header">
+        <div class="adv-avatar">${a.name.split(' ').pop()[0]}</div>
+        <div>
+          <div class="adv-name">${a.name}</div>
+          <div class="adv-specialty">${a.specialty}</div>
+        </div>
+      </div>
+      <div class="adv-meta">
+        <span class="adv-tag">📍 ${a.location}</span>
+        <span class="adv-tag">⏱ ${a.experience} yrs exp</span>
+        <span class="adv-rating">★ ${a.rating}</span>
+      </div>
+      <div class="adv-contact">
+        <a class="contact-link" href="mailto:${a.email}">📧 ${a.email}</a>
+        <a class="contact-link" href="tel:${a.phone}">📞 ${a.phone}</a>
+      </div>
+      <div class="adv-actions">
+        <button class="btn-contact" onclick="window.location.href='mailto:${a.email}'">📧 Email</button>
+        <button class="btn-contact" onclick="window.location.href='tel:${a.phone}'">📞 Call</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Load all on page load
+searchAdvocates();
+</script>
+</body>
+</html>

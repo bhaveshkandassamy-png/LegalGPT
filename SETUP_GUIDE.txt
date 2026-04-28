@@ -1,0 +1,71 @@
+# LegalGPT — Setup & Run Guide
+# ================================
+# Step-by-step instructions (Thunglish + English)
+
+## STEP 1: Python Install
+- https://python.org/downloads → Python 3.11 download pannunga
+- Install panna munji "Add Python to PATH" ✅ tick pannunga
+
+## STEP 2: Ollama Install (Local LLM)
+- https://ollama.com → Download & Install pannunga
+- Install aana piragu CMD open pannunga, itha type pannunga:
+
+    ollama pull llama3.2
+
+  (This downloads the AI model — ~2GB, time edukkum)
+
+- Then always keep Ollama running:
+
+    ollama serve
+
+## STEP 3: VS Code la Project Open Pannunga
+- VS Code → File → Open Folder → LegalGPT folder select pannunga
+- Ctrl+` (backtick) press pannunga → Terminal opens
+
+## STEP 4: Install Python Packages
+
+    pip install -r requirements.txt
+
+  (Internet connection venum, ~5 minutes)
+
+## STEP 5: Run the App!
+
+    python app.py
+
+  Browser la open pannunga: http://localhost:5000
+
+## DEFAULT LOGIN (Admin):
+  Email:    admin@legalgpt.com
+  Password: admin123
+
+## FEATURES TO TEST:
+1. Register a new user → Login
+2. Dashboard → Upload a PDF/DOCX → It gets indexed in ChromaDB
+3. AI Chat → Ask questions about your uploaded document
+4. Generate Docs → Select NDA/Contract → Fill details → Download PDF
+5. Find Advocates → Search by specialty/location
+6. Admin Panel → admin@legalgpt.com login pannunga → See all users
+
+## TROUBLESHOOTING:
+- "Ollama not running" error → Terminal la "ollama serve" run pannunga
+- "Model not found" → "ollama pull llama3.2" run pannunga
+- Port already in use → app.py la port=5000 → port=5001 change pannunga
+- Package error → pip install <packagename> --break-system-packages
+
+## PROJECT STRUCTURE:
+LegalGPT/
+├── app.py              ← Main Flask server
+├── rag_engine.py       ← LangChain + ChromaDB RAG
+├── doc_generator.py    ← PDF generation (ReportLab)
+├── requirements.txt    ← Python packages
+├── templates/
+│   ├── index.html      ← Landing page
+│   ├── login.html      ← Login/Register
+│   ├── dashboard.html  ← User dashboard
+│   ├── chat.html       ← AI Chat interface
+│   ├── generate.html   ← Document generator
+│   ├── advocate.html   ← Advocate search
+│   └── admin.html      ← Admin panel
+├── uploads/            ← User uploaded files (auto-created)
+├── chroma_db/          ← Vector embeddings store (auto-created)
+└── generated_docs/     ← Generated PDFs (auto-created)

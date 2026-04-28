@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalGPT — Generate Documents</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2a;--gold:#c9a84c;--cream:#f5f0e8;--white:#fff;--sidebar-w:240px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:#f0ede8;display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);background:var(--navy);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:100;}
+.sidebar-logo{padding:28px 24px;border-bottom:1px solid rgba(201,168,76,0.2);font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--white);}
+.sidebar-logo span{color:var(--gold);}
+.sidebar-nav{flex:1;padding:20px 0;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:14px 24px;color:rgba(255,255,255,0.6);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;}
+.nav-item:hover,.nav-item.active{color:var(--white);background:rgba(201,168,76,0.1);border-left-color:var(--gold);}
+.sidebar-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+.logout-btn{display:block;text-align:center;background:rgba(231,76,60,0.15);color:#e74c3c;border:1px solid rgba(231,76,60,0.3);padding:8px;border-radius:4px;text-decoration:none;font-size:12px;margin-top:10px;}
+
+.main{margin-left:var(--sidebar-w);flex:1;padding:36px;}
+.page-header{margin-bottom:32px;}
+.page-header h1{font-family:'Playfair Display',serif;font-size:2rem;color:var(--navy);margin-bottom:6px;}
+.page-header p{color:#64748b;}
+
+.doc-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:32px;}
+.doc-type-btn{background:var(--white);border:2px solid #e2e8f0;border-radius:4px;padding:20px;text-align:center;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.doc-type-btn:hover,.doc-type-btn.selected{border-color:var(--gold);background:var(--cream);}
+.doc-type-btn .dt-icon{font-size:28px;margin-bottom:8px;}
+.doc-type-btn .dt-label{font-size:13px;font-weight:500;color:var(--navy);}
+
+.form-card{background:var(--white);border-radius:4px;padding:32px;}
+.form-card h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--navy);margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid var(--gold);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.full{grid-column:1/-1;}
+.form-group label{font-size:13px;font-weight:500;color:var(--navy);}
+.form-group input,.form-group textarea,.form-group select{
+  padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:4px;
+  font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;
+}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--gold);}
+.form-group textarea{min-height:80px;resize:vertical;}
+
+.btn-generate{background:linear-gradient(135deg,var(--navy),#1a2f4a);color:var(--white);border:none;padding:14px 36px;font-size:15px;font-weight:600;border-radius:4px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:24px;transition:transform 0.2s;}
+.btn-generate:hover{transform:translateY(-1px);}
+.btn-generate:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+
+.result-card{background:var(--cream);border:1px solid var(--gold);border-radius:4px;padding:24px;margin-top:24px;display:none;}
+.result-card h4{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:12px;}
+.download-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),#8b6914);color:var(--navy);border:none;padding:12px 24px;border-radius:4px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;font-family:'DM Sans',sans-serif;}
+
+/* Email section */
+.email-card{background:var(--white);border-radius:4px;padding:32px;margin-top:24px;}
+.email-card h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--navy);margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid var(--gold);}
+.email-result{background:#eafaf1;border:1px solid #a9e4bc;border-radius:4px;padding:16px;margin-top:16px;font-size:13px;line-height:1.7;display:none;white-space:pre-wrap;}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">Legal<span>GPT</span></div>
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="nav-item">📊 Dashboard</a>
+    <a href="/chat" class="nav-item">💬 AI Chat</a>
+    <a href="/generate" class="nav-item active">📑 Generate Docs</a>
+    <a href="/advocates" class="nav-item">⚖️ Find Advocates</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:13px;color:rgba(255,255,255,0.6)">{{ user_name }}</div>
+    <a href="/logout" class="logout-btn">Sign Out</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h1>Generate Legal Documents</h1>
+    <p>Create professional legal PDFs instantly with AI assistance.</p>
+  </div>
+
+  <div class="doc-types">
+    <div class="doc-type-btn selected" onclick="selectType('nda',this)">
+      <div class="dt-icon">🤝</div>
+      <div class="dt-label">NDA</div>
+    </div>
+    <div class="doc-type-btn" onclick="selectType('contract',this)">
+      <div class="dt-icon">📋</div>
+      <div class="dt-label">Service Contract</div>
+    </div>
+    <div class="doc-type-btn" onclick="selectType('rent',this)">
+      <div class="dt-icon">🏠</div>
+      <div class="dt-label">Rent Agreement</div>
+    </div>
+    <div class="doc-type-btn" onclick="selectType('letter',this)">
+      <div class="dt-icon">✉️</div>
+      <div class="dt-label">Legal Notice</div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h3 id="form-title">Non-Disclosure Agreement (NDA)</h3>
+    <div class="form-grid" id="form-fields">
+      <!-- Filled by JS -->
+    </div>
+    <button class="btn-generate" id="gen-btn" onclick="generateDoc()">⚡ Generate PDF Document</button>
+    <div class="result-card" id="result-card">
+      <h4>✅ Document Generated!</h4>
+      <p style="font-size:13px;color:#64748b;margin-bottom:16px;">Your professional legal document is ready to download.</p>
+      <a class="download-btn" id="download-link" href="#" download>📥 Download PDF</a>
+    </div>
+  </div>
+
+  <!-- Email Section -->
+  <div class="email-card">
+    <h3>📧 Send AI-Drafted Legal Letter</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Sender Name</label>
+        <input type="text" id="email-sender" placeholder="Your Name / Company">
+      </div>
+      <div class="form-group">
+        <label>Recipient Name</label>
+        <input type="text" id="email-recipient" placeholder="Recipient Name">
+      </div>
+      <div class="form-group">
+        <label>Recipient Email</label>
+        <input type="email" id="email-to" placeholder="recipient@email.com">
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" id="email-subject" placeholder="Legal Notice / Demand etc.">
+      </div>
+      <div class="form-group full">
+        <label>Details / Purpose</label>
+        <textarea id="email-details" placeholder="Describe the legal issue, demand, or purpose of this letter..."></textarea>
+      </div>
+    </div>
+    <button class="btn-generate" onclick="sendLegalEmail()">✉️ Draft & Send Letter</button>
+    <div class="email-result" id="email-result"></div>
+  </div>
+</main>
+
+<script>
+let currentType = 'nda';
+const formConfigs = {
+  nda: {
+    title: 'Non-Disclosure Agreement (NDA)',
+    fields: [
+      {id:'party1', label:'Disclosing Party', placeholder:'Company / Person A'},
+      {id:'party2', label:'Receiving Party', placeholder:'Company / Person B'},
+      {id:'duration', label:'Duration', placeholder:'e.g. 2 years'},
+      {id:'purpose', label:'Purpose / Scope', placeholder:'e.g. business collaboration, product development'},
+    ]
+  },
+  contract: {
+    title: 'Service Contract / Agreement',
+    fields: [
+      {id:'party1', label:'Client Name', placeholder:'Client / Company'},
+      {id:'party2', label:'Service Provider', placeholder:'Freelancer / Company'},
+      {id:'services', label:'Services Provided', placeholder:'e.g. web development, consulting'},
+      {id:'amount', label:'Payment Amount', placeholder:'e.g. ₹50,000 per month'},
+      {id:'duration', label:'Contract Duration', placeholder:'e.g. 6 months'},
+    ]
+  },
+  rent: {
+    title: 'Rent / Lease Agreement',
+    fields: [
+      {id:'party1', label:'Landlord Name', placeholder:'Landlord full name'},
+      {id:'party2', label:'Tenant Name', placeholder:'Tenant full name'},
+      {id:'property', label:'Property Address', placeholder:'Full address of property'},
+      {id:'amount', label:'Monthly Rent', placeholder:'e.g. ₹15,000'},
+      {id:'duration', label:'Lease Duration', placeholder:'e.g. 11 months'},
+    ]
+  },
+  letter: {
+    title: 'Legal Notice / Formal Letter',
+    fields: [
+      {id:'sender', label:'From (Sender)', placeholder:'Your name / company'},
+      {id:'recipient', label:'To (Recipient)', placeholder:'Recipient name'},
+      {id:'subject', label:'Subject', placeholder:'e.g. Demand for Payment, Notice to Vacate'},
+      {id:'content', label:'Letter Content / Details', placeholder:'Describe the legal matter, demands, and facts...', textarea: true},
+    ]
+  }
+};
+
+function selectType(type, el) {
+  currentType = type;
+  document.querySelectorAll('.doc-type-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  renderForm();
+  document.getElementById('result-card').style.display = 'none';
+}
+
+function renderForm() {
+  const config = formConfigs[currentType];
+  document.getElementById('form-title').textContent = config.title;
+  const container = document.getElementById('form-fields');
+  container.innerHTML = config.fields.map(f => `
+    <div class="form-group ${f.textarea ? 'full' : ''}">
+      <label>${f.label}</label>
+      ${f.textarea
+        ? `<textarea id="field-${f.id}" placeholder="${f.placeholder}"></textarea>`
+        : `<input type="text" id="field-${f.id}" placeholder="${f.placeholder}">`}
+    </div>
+  `).join('');
+}
+
+async function generateDoc() {
+  const config = formConfigs[currentType];
+  const details = {};
+  config.fields.forEach(f => {
+    const el = document.getElementById('field-' + f.id);
+    if (el) details[f.id] = el.value;
+  });
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true; btn.textContent = '⏳ Generating...';
+  const res = await fetch('/generate/document', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({type: currentType, details})
+  });
+  const data = await res.json();
+  btn.disabled = false; btn.textContent = '⚡ Generate PDF Document';
+  if (data.success) {
+    const card = document.getElementById('result-card');
+    document.getElementById('download-link').href = data.download_url;
+    card.style.display = 'block';
+    card.scrollIntoView({behavior:'smooth'});
+  }
+}
+
+async function sendLegalEmail() {
+  const payload = {
+    sender: document.getElementById('email-sender').value,
+    to_name: document.getElementById('email-recipient').value,
+    to_email: document.getElementById('email-to').value,
+    subject: document.getElementById('email-subject').value,
+    details: document.getElementById('email-details').value,
+  };
+  const btn = event.target;
+  btn.disabled = true; btn.textContent = '⏳ Drafting...';
+  const res = await fetch('/send-email', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  btn.disabled = false; btn.textContent = '✉️ Draft & Send Letter';
+  const resultEl = document.getElementById('email-result');
+  resultEl.textContent = data.letter;
+  resultEl.style.display = 'block';
+}
+
+renderForm();
+</script>
+</body>
+</html>

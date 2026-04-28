@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalGPT — AI Legal Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0d1b2a;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --cream: #f5f0e8;
+  --white: #ffffff;
+  --slate: #4a5568;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--white); overflow-x: hidden; }
+
+/* Hero */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: radial-gradient(ellipse at 20% 50%, #1a2f4a 0%, var(--navy) 60%);
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  animation: pulse 6s ease-in-out infinite;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+  bottom: -100px; left: -100px;
+  animation: pulse 8s ease-in-out infinite reverse;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+/* Grid lines */
+.grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.hero-content { position: relative; z-index: 2; text-align: center; max-width: 800px; padding: 2rem; }
+
+.badge {
+  display: inline-block;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 6px 18px;
+  border-radius: 20px;
+  margin-bottom: 28px;
+  animation: fadeUp 0.6s ease forwards;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 900;
+  line-height: 1.05;
+  margin-bottom: 24px;
+  animation: fadeUp 0.8s ease forwards;
+}
+h1 span { color: var(--gold); display: block; }
+
+.tagline {
+  font-size: 1.15rem;
+  color: rgba(255,255,255,0.65);
+  max-width: 520px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+  animation: fadeUp 1s ease forwards;
+}
+
+.cta-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; animation: fadeUp 1.2s ease forwards; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--navy);
+  border: none;
+  padding: 14px 36px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.4); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 14px 36px;
+  font-size: 15px;
+  font-weight: 400;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-outline:hover { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Features */
+.features {
+  padding: 100px 40px;
+  background: var(--cream);
+  color: var(--navy);
+}
+.section-label { color: var(--gold); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; }
+.features h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  margin-bottom: 60px;
+  max-width: 500px;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.feature-card {
+  background: var(--white);
+  padding: 36px;
+  border-radius: 2px;
+  border-left: 3px solid var(--gold);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.feature-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(13,27,42,0.12); }
+.feature-icon { font-size: 28px; margin-bottom: 16px; }
+.feature-card h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 10px; color: var(--navy); }
+.feature-card p { color: var(--slate); font-size: 0.92rem; line-height: 1.6; }
+
+/* Tech Stack */
+.tech {
+  padding: 80px 40px;
+  background: var(--navy);
+  text-align: center;
+}
+.tech h2 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); margin-bottom: 40px; }
+.tech-pills { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 700px; margin: 0 auto; }
+.tech-pill {
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.3);
+  color: var(--gold-light);
+  padding: 10px 24px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+/* Footer */
+footer {
+  background: #060e16;
+  padding: 30px 40px;
+  text-align: center;
+  color: rgba(255,255,255,0.3);
+  font-size: 13px;
+  border-top: 1px solid rgba(201,168,76,0.15);
+}
+footer span { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-content">
+    <div class="badge">⚖ AI-Powered Legal Intelligence</div>
+    <h1>Legal<span>GPT</span></h1>
+    <p class="tagline">Automate contracts, extract clauses, draft legal letters, and find advocates — powered by RAG & LLM technology.</p>
+    <div class="cta-group">
+      <a href="/login" class="btn-primary">Get Started →</a>
+      <a href="#features" class="btn-outline">See Features</a>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div style="max-width:1100px; margin:0 auto;">
+    <div class="section-label">What We Offer</div>
+    <h2>Everything Legal, Automated.</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>RAG-Powered Chat</h3>
+        <p>Upload PDFs or DOCX files and ask questions. Our AI answers from your documents with full legal context.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📑</div>
+        <h3>Document Drafting</h3>
+        <p>Generate NDAs, service contracts, rent agreements, and legal notices as professional PDFs instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚖️</div>
+        <h3>Advocate Search</h3>
+        <p>Find verified lawyers by specialty or location. Filter by criminal, corporate, family, tax, and more.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📧</div>
+        <h3>Legal Communication</h3>
+        <p>AI drafts formal legal letters and sends them via email — reducing manual writing effort completely.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Secure Sessions</h3>
+        <p>User authentication with session management. Your documents and chat history stay private and safe.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Admin Dashboard</h3>
+        <p>Monitor system metrics, manage users, and view document analytics from a centralized admin panel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tech">
+  <h2>Technology Stack</h2>
+  <div class="tech-pills">
+    <span class="tech-pill">Python Flask</span>
+    <span class="tech-pill">LangChain</span>
+    <span class="tech-pill">Ollama LLaMA3.2</span>
+    <span class="tech-pill">ChromaDB</span>
+    <span class="tech-pill">SQLite</span>
+    <span class="tech-pill">ReportLab PDF</span>
+    <span class="tech-pill">RAG Engine</span>
+    <span class="tech-pill">HTML/CSS/JS</span>
+  </div>
+</section>
+
+<footer>
+  <p>Built with ⚖️ by <span>LegalGPT Team</span> · AI Legal Assistant &copy; 2024</p>
+</footer>
+
+</body>
+</html>

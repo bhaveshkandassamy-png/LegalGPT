@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalGPT — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2a;--gold:#c9a84c;--cream:#f5f0e8;--white:#fff;--sidebar-w:240px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:#f0ede8;display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);background:var(--navy);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:100;}
+.sidebar-logo{padding:28px 24px;border-bottom:1px solid rgba(201,168,76,0.2);font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--white);}
+.sidebar-logo span{color:var(--gold);}
+.sidebar-nav{flex:1;padding:20px 0;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:14px 24px;color:rgba(255,255,255,0.6);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;}
+.nav-item:hover,.nav-item.active{color:var(--white);background:rgba(201,168,76,0.1);border-left-color:var(--gold);}
+.sidebar-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+.logout-btn{display:block;text-align:center;background:rgba(231,76,60,0.15);color:#e74c3c;border:1px solid rgba(231,76,60,0.3);padding:8px;border-radius:4px;text-decoration:none;font-size:12px;margin-top:10px;}
+.main{margin-left:var(--sidebar-w);flex:1;padding:36px;}
+.page-header{margin-bottom:32px;}
+.page-header h1{font-family:'Playfair Display',serif;font-size:2rem;color:var(--navy);margin-bottom:6px;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;margin-bottom:32px;}
+.stat-card{background:var(--white);padding:24px;border-radius:4px;border-top:3px solid var(--gold);}
+.stat-value{font-family:'Playfair Display',serif;font-size:2.5rem;color:var(--navy);font-weight:700;}
+.stat-label{color:#64748b;font-size:13px;margin-top:4px;}
+.stat-icon{float:right;font-size:28px;margin-top:-44px;}
+.card{background:var(--white);border-radius:4px;overflow:hidden;margin-bottom:24px;}
+.card-header{padding:20px 24px;border-bottom:1px solid #f1f5f9;}
+.card-header h3{font-size:1rem;font-weight:600;color:var(--navy);}
+.card-body{padding:0;}
+table{width:100%;border-collapse:collapse;}
+th{padding:12px 20px;background:#f8fafc;font-size:12px;font-weight:600;color:#64748b;text-align:left;letter-spacing:0.5px;}
+td{padding:14px 20px;font-size:13px;color:var(--navy);border-top:1px solid #f1f5f9;}
+tr:hover td{background:#fafafa;}
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;}
+.badge-admin{background:rgba(201,168,76,0.15);color:#8b6914;}
+.badge-user{background:rgba(13,27,42,0.1);color:var(--navy);}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">Legal<span>GPT</span></div>
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="nav-item">📊 Dashboard</a>
+    <a href="/chat" class="nav-item">💬 AI Chat</a>
+    <a href="/generate" class="nav-item">📑 Generate Docs</a>
+    <a href="/advocates" class="nav-item">⚖️ Find Advocates</a>
+    <a href="/admin" class="nav-item active">🔧 Admin Panel</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:13px;color:rgba(255,255,255,0.6)">Admin</div>
+    <a href="/logout" class="logout-btn">Sign Out</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h1>⚙️ Admin Panel</h1>
+    <p>System overview and user management.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><span class="stat-icon">👤</span><div class="stat-value">{{ stats.users }}</div><div class="stat-label">Total Users</div></div>
+    <div class="stat-card"><span class="stat-icon">📂</span><div class="stat-value">{{ stats.docs }}</div><div class="stat-label">Documents</div></div>
+    <div class="stat-card"><span class="stat-icon">💬</span><div class="stat-value">{{ stats.chats }}</div><div class="stat-label">AI Queries</div></div>
+    <div class="stat-card"><span class="stat-icon">⚖️</span><div class="stat-value">{{ stats.advocates }}</div><div class="stat-label">Advocates</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>👥 All Users</h3></div>
+    <div class="card-body">
+      <table id="users-table">
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+        <tbody id="users-body"><tr><td colspan="5" style="text-align:center;padding:20px;color:#94a3b8">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+async function loadUsers() {
+  const res = await fetch('/admin/users');
+  const users = await res.json();
+  document.getElementById('users-body').innerHTML = users.map((u,i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td>${u.name}</td>
+      <td>${u.email}</td>
+      <td><span class="badge badge-${u.role}">${u.role}</span></td>
+      <td>${u.joined}</td>
+    </tr>
+  `).join('');
+}
+loadUsers();
+</script>
+</body>
+</html>

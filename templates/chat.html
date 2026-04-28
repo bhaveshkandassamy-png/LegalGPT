@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalGPT — AI Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2a;--gold:#c9a84c;--cream:#f5f0e8;--white:#fff;--sidebar-w:240px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:#f0ede8;display:flex;height:100vh;overflow:hidden;}
+
+.sidebar{width:var(--sidebar-w);background:var(--navy);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:100;}
+.sidebar-logo{padding:28px 24px;border-bottom:1px solid rgba(201,168,76,0.2);font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--white);}
+.sidebar-logo span{color:var(--gold);}
+.sidebar-nav{flex:1;padding:20px 0;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:14px 24px;color:rgba(255,255,255,0.6);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;}
+.nav-item:hover,.nav-item.active{color:var(--white);background:rgba(201,168,76,0.1);border-left-color:var(--gold);}
+.sidebar-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+.logout-btn{display:block;text-align:center;background:rgba(231,76,60,0.15);color:#e74c3c;border:1px solid rgba(231,76,60,0.3);padding:8px;border-radius:4px;text-decoration:none;font-size:12px;margin-top:10px;}
+
+.chat-wrapper{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;height:100vh;}
+.chat-header{padding:20px 32px;background:var(--white);border-bottom:1px solid #e8e4dc;display:flex;align-items:center;gap:16px;}
+.chat-header .chat-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--navy),#1a2f4a);border-radius:50%;display:grid;place-items:center;font-size:20px;}
+.chat-header h2{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--navy);}
+.chat-header p{font-size:12px;color:#94a3b8;}
+
+.messages{flex:1;overflow-y:auto;padding:24px 32px;display:flex;flex-direction:column;gap:16px;}
+.message{display:flex;gap:12px;align-items:flex-start;max-width:85%;}
+.message.user{flex-direction:row-reverse;align-self:flex-end;}
+.msg-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex-shrink:0;}
+.message.bot .msg-avatar{background:linear-gradient(135deg,var(--navy),#1a2f4a);color:var(--white);}
+.message.user .msg-avatar{background:linear-gradient(135deg,var(--gold),#8b6914);color:var(--navy);font-weight:600;}
+.msg-bubble{padding:14px 18px;border-radius:12px;font-size:14px;line-height:1.6;}
+.message.bot .msg-bubble{background:var(--white);color:var(--navy);border-bottom-left-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.message.user .msg-bubble{background:linear-gradient(135deg,var(--navy),#1a2f4a);color:var(--white);border-bottom-right-radius:4px;}
+.msg-time{font-size:10px;color:#94a3b8;margin-top:4px;}
+
+.typing-indicator{display:flex;gap:4px;padding:16px 18px;background:var(--white);border-radius:12px;border-bottom-left-radius:4px;width:60px;}
+.typing-indicator span{width:6px;height:6px;background:#c9a84c;border-radius:50%;animation:typing 1.2s infinite;}
+.typing-indicator span:nth-child(2){animation-delay:0.2s;}
+.typing-indicator span:nth-child(3){animation-delay:0.4s;}
+@keyframes typing{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+.chat-input-area{padding:20px 32px;background:var(--white);border-top:1px solid #e8e4dc;}
+.suggestions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.suggestion-btn{background:var(--cream);border:1px solid #ddd;padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;color:var(--navy);font-family:'DM Sans',sans-serif;transition:all 0.2s;white-space:nowrap;}
+.suggestion-btn:hover{border-color:var(--gold);background:#fff;}
+.input-row{display:flex;gap:12px;align-items:flex-end;}
+.input-row textarea{flex:1;padding:12px 16px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;resize:none;outline:none;transition:border-color 0.2s;max-height:120px;}
+.input-row textarea:focus{border-color:var(--gold);}
+.send-btn{width:48px;height:48px;background:linear-gradient(135deg,var(--navy),#1a2f4a);border:none;border-radius:8px;cursor:pointer;font-size:18px;color:var(--white);transition:transform 0.2s;}
+.send-btn:hover{transform:scale(1.05);}
+.send-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+.welcome-msg{text-align:center;padding:40px 20px;color:#94a3b8;}
+.welcome-msg .big-icon{font-size:48px;margin-bottom:16px;}
+.welcome-msg h3{font-family:'Playfair Display',serif;color:var(--navy);font-size:1.3rem;margin-bottom:8px;}
+.welcome-msg p{font-size:13px;line-height:1.6;max-width:400px;margin:0 auto;}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">Legal<span>GPT</span></div>
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="nav-item">📊 Dashboard</a>
+    <a href="/chat" class="nav-item active">💬 AI Chat</a>
+    <a href="/generate" class="nav-item">📑 Generate Docs</a>
+    <a href="/advocates" class="nav-item">⚖️ Find Advocates</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:13px;color:rgba(255,255,255,0.6)">{{ user_name }}</div>
+    <a href="/logout" class="logout-btn">Sign Out</a>
+  </div>
+</aside>
+
+<div class="chat-wrapper">
+  <div class="chat-header">
+    <div class="chat-icon">⚖️</div>
+    <div>
+      <h2>LegalGPT AI Assistant</h2>
+      <p>Powered by RAG + LLaMA3.2 · Ask anything about your documents</p>
+    </div>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="welcome-msg" id="welcome">
+      <div class="big-icon">⚖️</div>
+      <h3>Hello, {{ user_name }}!</h3>
+      <p>I'm your AI legal assistant. Upload documents in Dashboard, then ask me to analyze, extract clauses, or draft content.</p>
+    </div>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="suggestions">
+      <button class="suggestion-btn" onclick="useSuggestion(this)">📋 Summarize my contract</button>
+      <button class="suggestion-btn" onclick="useSuggestion(this)">🔍 Extract key clauses</button>
+      <button class="suggestion-btn" onclick="useSuggestion(this)">⚠️ Find risky terms</button>
+      <button class="suggestion-btn" onclick="useSuggestion(this)">📅 What are the termination conditions?</button>
+      <button class="suggestion-btn" onclick="useSuggestion(this)">💰 What are the payment terms?</button>
+    </div>
+    <div class="input-row">
+      <textarea id="userInput" rows="1" placeholder="Ask a legal question or describe what you need..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let isTyping = false;
+
+function autoResize(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+}
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function useSuggestion(btn) {
+  document.getElementById('userInput').value = btn.textContent.trim().replace(/^[^\s]+\s/,'');
+  sendMessage();
+}
+
+function addMessage(text, role) {
+  const msgs = document.getElementById('messages');
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.remove();
+  const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const initials = role === 'user' ? '{{ user_name[0].upper() }}' : '⚖';
+  const div = document.createElement('div');
+  div.className = `message ${role}`;
+  div.innerHTML = `
+    <div class="msg-avatar">${initials}</div>
+    <div>
+      <div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>
+      <div class="msg-time">${now}</div>
+    </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'message bot'; div.id = 'typing';
+  div.innerHTML = `<div class="msg-avatar">⚖</div><div class="typing-indicator"><span></span><span></span><span></span></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function removeTyping() { const t = document.getElementById('typing'); if (t) t.remove(); }
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const q = input.value.trim();
+  if (!q || isTyping) return;
+  isTyping = true;
+  input.value = ''; input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+  addMessage(q, 'user');
+  showTyping();
+  try {
+    const res = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question: q}) });
+    const data = await res.json();
+    removeTyping();
+    addMessage(data.answer, 'bot');
+  } catch (e) {
+    removeTyping();
+    addMessage('Error: Could not connect to the AI. Make sure Ollama is running.', 'bot');
+  }
+  isTyping = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+</script>
+</body>
+</html>
